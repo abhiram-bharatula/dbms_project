@@ -11,7 +11,9 @@ author-ABHIRAM BHARATULA SHARMA
 cd backend
 .\mvnw.cmd spring-boot:run
 ```
-Then open http://localhost:8080/ in your browser.
+Then open http://localhost:8081/ in your browser.
+
+Note: we use port 8081 because Oracle XE's built-in XDB service occupies 8080.
 
 Note: DB credentials live in `backend/src/main/resources/application-local.properties`
 (git-ignored, local machine only).
