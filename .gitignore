@@ -1,0 +1,6 @@
+# Local DB credentials — never commit these
+**/application-local.properties
+
+# Local tool & IDE state
+.freebuff/
+.vscode/
