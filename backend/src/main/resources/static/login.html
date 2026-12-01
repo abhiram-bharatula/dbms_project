@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management System — Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        .login-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-width: 440px;
+            width: 100%;
+            padding: 36px 32px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .role-badge-large {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+        .role-admin { background: #fee2e2; color: #b91c1c; }
+        .role-doctor { background: #dbeafe; color: #1d4ed8; }
+        .role-receptionist { background: #fef3c7; color: #b45309; }
+        .login-hint {
+            margin-top: 20px;
+            padding: 12px;
+            background: #f8fafc;
+            border-left: 4px solid #2563eb;
+            font-size: 12px;
+            color: #64748b;
+            border-radius: 4px;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--gray);
+            text-decoration: none;
+        }
+        .back-link:hover {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="logo.png" alt="MEDNEXUS Logo" style="height:60px; width:60px; border-radius:12px; margin-bottom:12px; object-fit:cover;">
+                <h2 id="login-title" style="letter-spacing:1px; margin-bottom:6px;">MEDNEXUS</h2>
+                <span id="role-badge" class="role-badge-large role-admin">Administrator Portal</span>
+                <p style="font-size: 13px; color: var(--gray); margin-top: 6px;">Sign in with your authorized credentials</p>
+            </div>
+
+            <!-- Error Banner -->
+            <div id="login-alert" class="alert alert-error"></div>
+
+            <form id="login-form">
+                <input type="hidden" id="login-role" value="admin">
+
+                <div class="form-group" style="margin-bottom: 18px;">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter your username" required autofocus>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" id="login-btn" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 15px;">
+                    Sign In
+                </button>
+            </form>
+
+            <div id="demo-hint" class="login-hint">
+                <strong>Default Initial Admin:</strong><br>
+                Username: <code>admin</code> | Password: <code>admin123</code>
+            </div>
+
+            <a href="index.html" class="back-link">← Switch to another role</a>
+        </div>
+    </div>
+
+    <script>
+        // Parse role from URL query param
+        const urlParams = new URLSearchParams(window.location.search);
+        let role = (urlParams.get('role') || 'admin').toLowerCase();
+
+        if (!['admin', 'doctor', 'receptionist'].includes(role)) {
+            role = 'admin';
+        }
+
+        const roleBadge = document.getElementById('role-badge');
+        const loginTitle = document.getElementById('login-title');
+        const loginRole = document.getElementById('login-role');
+        const demoHint = document.getElementById('demo-hint');
+
+        loginRole.value = role;
+
+        if (role === 'admin') {
+            roleBadge.className = 'role-badge-large role-admin';
+            roleBadge.textContent = 'Administrator Portal';
+            loginTitle.textContent = 'Admin Sign In';
+            demoHint.style.display = 'block';
+        } else if (role === 'doctor') {
+            roleBadge.className = 'role-badge-large role-doctor';
+            roleBadge.textContent = 'Doctor Portal';
+            loginTitle.textContent = 'Doctor Sign In';
+            demoHint.innerHTML = '<strong>Doctor Login:</strong><br>Use the username and password created by the Hospital Admin.';
+        } else if (role === 'receptionist') {
+            roleBadge.className = 'role-badge-large role-receptionist';
+            roleBadge.textContent = 'Receptionist Portal';
+            loginTitle.textContent = 'Receptionist Sign In';
+            demoHint.innerHTML = '<strong>Receptionist Login:</strong><br>Use the username and password created by the Hospital Admin.';
+        }
+
+        // Form Submission
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('login-alert');
+            const submitBtn = document.getElementById('login-btn');
+            alertBox.style.display = 'none';
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+
+            if (!username || !password) {
+                alertBox.textContent = 'Please enter both username and password.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, role })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.status === 'ok') {
+                    // Redirect based on role
+                    if (role === 'admin') {
+                        window.location.href = 'admin-dashboard.html';
+                    } else if (role === 'doctor') {
+                        window.location.href = 'doctor-dashboard.html';
+                    } else if (role === 'receptionist') {
+                        window.location.href = 'receptionist-dashboard.html';
+                    }
+                } else {
+                    alertBox.textContent = data.message || 'Invalid username or password.';
+                    alertBox.style.display = 'block';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In';
+                }
+            } catch (err) {
+                alertBox.textContent = 'Unable to connect to the server. Please check if the backend is running.';
+                alertBox.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In';
+            }
+        });
+    </script>
+</body>
+</html>

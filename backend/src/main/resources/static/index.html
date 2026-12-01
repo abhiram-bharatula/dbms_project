@@ -1,42 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Hospital Management System</title>
-
+    <title>MEDNEXUS — Hospital Management System</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+            color: white;
+            text-align: center;
+        }
+        .hero-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 44px 40px;
+            max-width: 880px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+            color: var(--dark);
+        }
+        .hero-title {
+            font-size: 38px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+            letter-spacing: 1.5px;
+        }
+        .hero-subtitle {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 24px;
+            letter-spacing: 0.3px;
+        }
+        .role-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+        .role-card {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 28px 22px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .role-card:hover {
+            border-color: #2563eb;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -4px rgba(37, 99, 235, 0.15);
+            background: #ffffff;
+        }
+        .role-card h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        .role-card p {
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+        .db-status-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: #f1f5f9;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 24px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #94a3b8;
+        }
+        .status-dot.online { background-color: #10b981; }
+        .status-dot.offline { background-color: #ef4444; }
+    </style>
 </head>
-
 <body>
+    <div class="hero-section">
+        <div class="hero-card">
+            <img src="logo.png" alt="MEDNEXUS Logo" class="hero-logo">
 
-    <div class="container">
+            <h1 class="hero-title">MEDNEXUS</h1>
+            <p class="hero-subtitle">Hospital & Clinical Information System &bull; Database Management Architecture</p>
 
-        <h1>Hospital Management System</h1>
-        <p>Select your role to continue</p>
+            <div id="db-indicator" class="db-status-bar">
+                <span id="status-dot" class="status-dot"></span>
+                <span id="db-status-text">Checking Oracle 11g database connection...</span>
+            </div>
 
-        <div class="role-container">
+            <div class="role-cards-grid">
+                <!-- Admin Role Card -->
+                <a href="login.html?role=admin" class="role-card">
+                    <span class="badge" style="background:#fee2e2; color:#b91c1c; margin-bottom:12px; font-weight:700;">Administration</span>
+                    <h3>Administrator</h3>
+                    <p>Staff governance, department configuration, patient records, and revenue analytics.</p>
+                </a>
 
-            <button onclick="selectRole('doctor')">
-                Doctor
-            </button>
+                <!-- Doctor Role Card -->
+                <a href="login.html?role=doctor" class="role-card">
+                    <span class="badge" style="background:#dbeafe; color:#1d4ed8; margin-bottom:12px; font-weight:700;">Clinical Care</span>
+                    <h3>Doctor</h3>
+                    <p>Consultation schedule, patient history review, diagnosis recording, and prescriptions.</p>
+                </a>
 
-            <button onclick="selectRole('receptionist')">
-                Receptionist
-            </button>
-
-            <button onclick="selectRole('admin')">
-                Admin
-            </button>
-
+                <!-- Receptionist Role Card -->
+                <a href="login.html?role=receptionist" class="role-card">
+                    <span class="badge" style="background:#fef3c7; color:#b45309; margin-bottom:12px; font-weight:700;">Front Desk</span>
+                    <h3>Receptionist</h3>
+                    <p>Patient intake & registration, appointment scheduling, and invoice billing.</p>
+                </a>
+            </div>
         </div>
-
     </div>
 
-    <script src="script.js"></script>
-
+    <script>
+        // Check Oracle database connection status via /api/ping
+        async function checkDbConnection() {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('db-status-text');
+            try {
+                const res = await fetch('/api/ping');
+                const data = await res.json();
+                if (data.status === 'ok' && data.db === 'connected') {
+                    dot.className = 'status-dot online';
+                    text.textContent = 'Oracle Database 11g: Connected (Ping OK)';
+                } else {
+                    dot.className = 'status-dot offline';
+                    text.textContent = 'Database Disconnected: ' + (data.message || 'Error');
+                }
+            } catch (err) {
+                dot.className = 'status-dot offline';
+                text.textContent = 'Backend Offline or Unreachable';
+            }
+        }
+        checkDbConnection();
+    </script>
 </body>
-
 </html>

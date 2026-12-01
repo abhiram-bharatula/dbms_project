@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Management — Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <img src="logo.png" alt="MEDNEXUS Logo" class="brand-logo">
+            <h2>MEDNEXUS</h2>
+            <span class="badge">Administrator</span>
+        </div>
+        <div class="nav-user">
+            <button class="btn btn-primary btn-sm" onclick="switchTab('search')">Search</button>
+            <span class="user-tag">Logged in: <strong id="current-user-name">Admin</strong></span>
+            <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Toast Notification Alert -->
+        <div id="alert-banner" class="alert"></div>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+            <button class="tab-btn" onclick="switchTab('search')">Universal Search</button>
+            <button class="tab-btn" onclick="switchTab('doctors')">Doctors</button>
+            <button class="tab-btn" onclick="switchTab('departments')">Departments</button>
+            <button class="tab-btn" onclick="switchTab('receptionists')">Receptionists</button>
+            <button class="tab-btn" onclick="switchTab('patients')">Patients</button>
+            <button class="tab-btn" onclick="switchTab('appointments')">Appointments</button>
+            <button class="tab-btn" onclick="switchTab('billing')">Billing</button>
+        </nav>
+
+        <!-- TAB: UNIVERSAL SEARCH -->
+        <section id="tab-search" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Universal Record Search</h3>
+                        <p style="font-size:13px; color:var(--gray); margin-top:2px;">Query across registered doctors, patients, receptionists, appointments, and billing statements</p>
+                    </div>
+                </div>
+
+                <div class="search-controls-card">
+                    <label style="display:block; font-size:13px; font-weight:700; color:var(--dark); margin-bottom:8px;">1. Select Record Type:</label>
+                    <div class="search-type-selector">
+                        <button type="button" class="search-pill-btn active" data-type="all" onclick="setSearchType('all', this)">All Records</button>
+                        <button type="button" class="search-pill-btn" data-type="doctor" onclick="setSearchType('doctor', this)">Doctors</button>
+                        <button type="button" class="search-pill-btn" data-type="patient" onclick="setSearchType('patient', this)">Patients</button>
+                        <button type="button" class="search-pill-btn" data-type="receptionist" onclick="setSearchType('receptionist', this)">Receptionists</button>
+                        <button type="button" class="search-pill-btn" data-type="appointment" onclick="setSearchType('appointment', this)">Appointments</button>
+                        <button type="button" class="search-pill-btn" data-type="bill" onclick="setSearchType('bill', this)">Billing Invoices</button>
+                    </div>
+
+                    <label id="search-input-label" style="display:block; font-size:13px; font-weight:700; color:var(--dark); margin-bottom:8px;">2. Enter Search Term or ID:</label>
+                    <div class="search-input-group">
+                        <input type="text" id="universal-search-input" class="search-input-field"
+                               placeholder="Enter Doctor ID, Patient Name, Receptionist ID, Phone..."
+                               oninput="triggerUniversalSearchDebounced()"
+                               onkeydown="if(event.key === 'Enter') triggerUniversalSearchNow()">
+                        <button class="btn btn-primary" onclick="triggerUniversalSearchNow()" style="padding:12px 24px;">Search</button>
+                        <button class="btn btn-secondary" onclick="clearUniversalSearch()" style="padding:12px 18px;">Clear</button>
+                    </div>
+                </div>
+
+                <div id="search-status-bar" style="margin-bottom:14px; font-size:13px; color:var(--gray); display:flex; justify-content:space-between; align-items:center;">
+                    <span id="search-status-text">Enter a query above or click a category to search.</span>
+                    <span id="search-count-badge" class="badge" style="display:none;">0 matches</span>
+                </div>
+
+                <!-- Results Container -->
+                <div id="universal-search-results">
+                    <p style="text-align:center; color:var(--gray); padding:40px 0;">Select a category and type an ID or Name to view results.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card" style="border-top-color: #2563eb;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Total Patients</p>
+                        <h3 id="stat-patients">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-top-color: #10b981;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Total Doctors</p>
+                        <h3 id="stat-doctors">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-top-color: #f59e0b;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Total Receptionists</p>
+                        <h3 id="stat-receptionists">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-top-color: #9333ea;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Total Appointments</p>
+                        <h3 id="stat-appointments">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-top-color: #ef4444;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Today's Appointments</p>
+                        <h3 id="stat-today-appointments">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card" style="border-top-color: #15803d;">
+                    <div class="stat-info">
+                        <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Total Revenue</p>
+                        <h3 id="stat-revenue">₹0.00</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Hospital Appointments</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="switchTab('appointments')">View All Appointments</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="overview-appts-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="7" style="text-align:center;">Loading appointments...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: DOCTORS -->
+        <section id="tab-doctors" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Doctor Directory</h3>
+                    <button class="btn btn-primary" onclick="openAddDoctorModal()">+ Add New Doctor</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="doctors-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Doctor Name</th>
+                                <th>Username</th>
+                                <th>Department</th>
+                                <th>Specialization</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="8" style="text-align:center;">Loading doctors...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: DEPARTMENTS -->
+        <section id="tab-departments" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Hospital Departments</h3>
+                    <button class="btn btn-primary" onclick="openAddDeptModal()">+ Add Department</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="departments-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Department Name</th>
+                                <th>Description</th>
+                                <th>Doctors Assigned</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="5" style="text-align:center;">Loading departments...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: RECEPTIONISTS -->
+        <section id="tab-receptionists" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Receptionist Staff</h3>
+                    <button class="btn btn-primary" onclick="openAddRecepModal()">+ Add Receptionist</button>
+                </div>
+                <div class="table-responsive">
+                    <table id="receptionists-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Username</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="6" style="text-align:center;">Loading receptionists...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: PATIENTS -->
+        <section id="tab-patients" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Registered Patients</h3>
+                    <div style="display:flex; gap:10px;">
+                        <input type="text" id="patient-search-input" class="form-control search-bar" placeholder="Search by name or phone..." oninput="searchPatients()">
+                        <button class="btn btn-primary" onclick="openAddPatientModal()">+ Register Patient</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="patients-table">
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Full Name</th>
+                                <th>Gender</th>
+                                <th>DOB</th>
+                                <th>Phone</th>
+                                <th>Address</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="7" style="text-align:center;">Loading patients...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: APPOINTMENTS -->
+        <section id="tab-appointments" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">All Appointments Overview</h3>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <input type="date" id="admin-appt-date-filter" class="form-control" style="width:160px;" onchange="loadAdminAppointments()">
+                        <select id="admin-appt-status-filter" class="form-control" style="width:150px;" onchange="loadAdminAppointments()">
+                            <option value="">All Statuses</option>
+                            <option value="BOOKED">Booked</option>
+                            <option value="COMPLETED">Completed</option>
+                            <option value="CANCELLED">Cancelled</option>
+                        </select>
+                        <button class="btn btn-secondary btn-sm" onclick="clearAdminApptFilters()">Clear</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="admin-appointments-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Department</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Created By</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="8" style="text-align:center;">Loading appointments...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 7: BILLING -->
+        <section id="tab-billing" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Hospital Billing Overview</h3>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <select id="admin-bill-status-filter" class="form-control" style="width:140px;" onchange="loadAdminBills()">
+                            <option value="">All Bills</option>
+                            <option value="UNPAID">Unpaid</option>
+                            <option value="PAID">Paid</option>
+                        </select>
+                        <input type="date" id="admin-bill-date-filter" class="form-control" style="width:160px;" onchange="loadAdminBills()">
+                        <button class="btn btn-secondary btn-sm" onclick="clearAdminBillFilters()">Clear</button>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="admin-bills-table">
+                        <thead>
+                            <tr>
+                                <th>Bill ID</th>
+                                <th>Patient Name</th>
+                                <th>Phone</th>
+                                <th>Consulting Doctor</th>
+                                <th>Amount</th>
+                                <th>Bill Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody><tr><td colspan="7" style="text-align:center;">Loading bills...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL: ADD/EDIT DOCTOR -->
+    <div id="doctor-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="doctor-modal-title">Add New Doctor</h3>
+                <button class="modal-close" onclick="closeModal('doctor-modal')">&times;</button>
+            </div>
+            <form id="doctor-form" onsubmit="saveDoctor(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="doc-id">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Full Name *</label>
+                        <input type="text" id="doc-name" class="form-control" placeholder="Dr. Jane Smith" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Username *</label>
+                            <input type="text" id="doc-username" class="form-control" placeholder="dr_jane" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password *</label>
+                            <input type="password" id="doc-password" class="form-control" placeholder="Create password">
+                            <small id="doc-pass-help" style="color:var(--gray); font-size:11px; display:none;">Leave blank to keep current password</small>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Department *</label>
+                            <select id="doc-dept" class="form-control" required>
+                                <option value="">Select Department</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Specialization</label>
+                            <input type="text" id="doc-spec" class="form-control" placeholder="e.g. Cardiologist">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="doc-phone" class="form-control" placeholder="10-digit number (e.g. 9876543210)" pattern="[0-9]{10}" maxlength="10" title="Must be exactly 10 digits">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="doc-email" class="form-control" placeholder="doctor@hospital.com">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('doctor-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="save-doctor-btn">Save Doctor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT DEPARTMENT -->
+    <div id="dept-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="dept-modal-title">Add Department</h3>
+                <button class="modal-close" onclick="closeModal('dept-modal')">&times;</button>
+            </div>
+            <form id="dept-form" onsubmit="saveDepartment(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="dept-id">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Department Name *</label>
+                        <input type="text" id="dept-name" class="form-control" placeholder="e.g. Neurology" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="dept-desc" class="form-control" placeholder="Brief description of department services"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('dept-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Department</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT RECEPTIONIST -->
+    <div id="recep-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="recep-modal-title">Add Receptionist</h3>
+                <button class="modal-close" onclick="closeModal('recep-modal')">&times;</button>
+            </div>
+            <form id="recep-form" onsubmit="saveReceptionist(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="recep-id">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Full Name *</label>
+                        <input type="text" id="recep-name" class="form-control" placeholder="Alex Taylor" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Username *</label>
+                            <input type="text" id="recep-username" class="form-control" placeholder="alex_desk" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password *</label>
+                            <input type="password" id="recep-password" class="form-control" placeholder="Password">
+                            <small id="recep-pass-help" style="color:var(--gray); font-size:11px; display:none;">Leave blank to keep current password</small>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="tel" id="recep-phone" class="form-control" placeholder="10-digit number (e.g. 9876543210)" pattern="[0-9]{10}" maxlength="10" title="Must be exactly 10 digits">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="recep-email" class="form-control" placeholder="alex@hospital.com">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('recep-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Receptionist</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT PATIENT -->
+    <div id="patient-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="patient-modal-title">Register Patient</h3>
+                <button class="modal-close" onclick="closeModal('patient-modal')">&times;</button>
+            </div>
+            <form id="patient-form" onsubmit="savePatient(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="patient-id">
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Full Name *</label>
+                        <input type="text" id="patient-name" class="form-control" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="patient-gender" class="form-control">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date of Birth</label>
+                            <input type="date" id="patient-dob" class="form-control">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:12px;">
+                        <label>Phone Number</label>
+                        <input type="tel" id="patient-phone" class="form-control" placeholder="10-digit number (e.g. 9876543210)" pattern="[0-9]{10}" maxlength="10" title="Must be exactly 10 digits">
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="patient-address" class="form-control" placeholder="Home address"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('patient-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

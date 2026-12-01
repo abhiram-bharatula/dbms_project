@@ -1,14 +1,10 @@
+/**
+ * Landing page role selection router.
+ */
 function selectRole(role) {
-
-    if (role === "doctor") {
-        window.location.href = "doctor-login.html";
+    if (role === "doctor" || role === "receptionist" || role === "admin") {
+        window.location.href = `login.html?role=${role}`;
+    } else {
+        window.location.href = "login.html?role=admin";
     }
-
-    else if (role === "receptionist") {
-        window.location.href = "receptionist-login.html";
-    }
-
-    else if (role === "admin") {
-        window.location.href = "admin-login.html";
-    }
-}   
+}

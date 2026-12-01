@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDNEXUS — Doctor Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="nav-brand">
+            <img src="logo.png" alt="MEDNEXUS Logo" class="brand-logo">
+            <h2>MEDNEXUS</h2>
+            <span class="badge" style="background:#dbeafe; color:#1d4ed8;">Doctor Portal</span>
+        </div>
+        <div class="nav-user">
+            <span class="user-tag">Welcome, <strong id="doctor-display-name">Dr. Loading...</strong></span>
+            <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- Toast Notification Alert -->
+        <div id="alert-banner" class="alert"></div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+            <div class="stat-card" style="border-top-color: #2563eb;">
+                <div class="stat-info">
+                    <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Today's Appointments</p>
+                    <h3 id="doc-stat-today">0</h3>
+                </div>
+            </div>
+            <div class="stat-card" style="border-top-color: #f59e0b;">
+                <div class="stat-info">
+                    <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Upcoming Bookings</p>
+                    <h3 id="doc-stat-upcoming">0</h3>
+                </div>
+            </div>
+            <div class="stat-card" style="border-top-color: #10b981;">
+                <div class="stat-info">
+                    <p style="font-size:12px; font-weight:600; color:var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px;">Completed Visits</p>
+                    <h3 id="doc-stat-completed">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Appointments Panel -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">My Assigned Appointments</h3>
+                <div style="display:flex; gap:8px;">
+                    <button id="filter-today-btn" class="btn btn-primary btn-sm" onclick="setFilter('today')">Today</button>
+                    <button id="filter-upcoming-btn" class="btn btn-secondary btn-sm" onclick="setFilter('upcoming')">Upcoming</button>
+                    <button id="filter-all-btn" class="btn btn-secondary btn-sm" onclick="setFilter('all')">All</button>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table id="doctor-appts-table">
+                    <thead>
+                        <tr>
+                            <th>Appt ID</th>
+                            <th>Patient Name</th>
+                            <th>Phone</th>
+                            <th>Date</th>
+                            <th>Time Slot</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody><tr><td colspan="7" style="text-align:center;">Loading appointments...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONSULTATION & RECORD DIAGNOSIS -->
+    <div id="consultation-modal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Consultation & Diagnosis</h3>
+                <button class="modal-close" onclick="closeModal('consultation-modal')">&times;</button>
+            </div>
+            <form id="consultation-form" onsubmit="submitConsultation(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="consult-appt-id">
+                    <div style="background:#f8fafc; padding:12px; border-radius:6px; margin-bottom:16px;">
+                        <p style="font-size:14px;"><strong>Patient:</strong> <span id="consult-patient-name">-</span></p>
+                        <p style="font-size:13px; color:var(--gray);"><strong>Date & Time:</strong> <span id="consult-appt-time">-</span></p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>Clinical Diagnosis *</label>
+                        <textarea id="consult-diagnosis" class="form-control" placeholder="Describe symptoms and diagnosed condition" required></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom:14px;">
+                        <label>Prescription / Medications *</label>
+                        <textarea id="consult-prescription" class="form-control" placeholder="Medication name, dosage, and duration" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Doctor Notes / Advice</label>
+                        <textarea id="consult-notes" class="form-control" placeholder="Follow-up advice, dietary recommendations, etc."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('consultation-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">Complete Visit & Save Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: PATIENT MEDICAL HISTORY -->
+    <div id="history-modal" class="modal-overlay">
+        <div class="modal" style="max-width:700px;">
+            <div class="modal-header">
+                <h3 id="history-patient-title">Patient Medical History</h3>
+                <button class="modal-close" onclick="closeModal('history-modal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="history-records-list" style="max-height:400px; overflow-y:auto;">
+                    Loading previous medical records...
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('history-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="doctor.js"></script>
+</body>
+</html>
